@@ -371,6 +371,8 @@ class _Rewriter:
                 self.mode = "json"
             elif b"javascript" in ct:
                 self.mode = "js"
+            elif b"text/markdown" in ct:   # report downloads: same product name and public wording as the page
+                self.mode = "md"
             if self.mode:
                 self.start = message
                 return
@@ -408,6 +410,11 @@ class _Rewriter:
         elif self.mode == "js":
             for rx, rep in _ui_rules(sec):
                 text = rx.sub(rep, text)
+        elif self.mode == "md":
+            text = _RADAR_NAME.sub("Nazar", text)
+            if _public():
+                for rx, rep in _PUBLIC_TEXT:
+                    text = rx.sub(rep, text)
         elif self.mode == "json":
             if not sec.primary and "Pebble" in text:
                 text = sec.settings.localize(text) or text

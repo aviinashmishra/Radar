@@ -1013,6 +1013,16 @@ def reports_list(kind: str = "", limit: int = 40):
     return {"reports": reports.list_reports(kind, limit), "kinds": list(reports.KINDS), "due": reports.due()}
 
 
+# declared before /api/reports/{report_id}: routes match in order, and "26.md" must not be read as an id
+@app.get("/api/reports/{report_id}.md")
+def report_md(report_id: int):
+    r = db.q1("SELECT kind, period, body FROM reports WHERE id=?", (report_id,))
+    if not r:
+        raise HTTPException(404)
+    return Response(r["body"], media_type="text/markdown; charset=utf-8",
+                    headers={"Content-Disposition": f"attachment; filename=nazar_{r['kind']}_{r['period']}.md"})
+
+
 @app.get("/api/reports/{report_id}")
 def report_get(report_id: int):
     r = db.q1("SELECT id, created_at, kind, period, title, body, data FROM reports WHERE id=?", (report_id,))
@@ -1020,15 +1030,6 @@ def report_get(report_id: int):
         raise HTTPException(404)
     r["data"] = json.loads(r["data"] or "{}")
     return r
-
-
-@app.get("/api/reports/{report_id}.md")
-def report_md(report_id: int):
-    r = db.q1("SELECT kind, period, body FROM reports WHERE id=?", (report_id,))
-    if not r:
-        raise HTTPException(404)
-    return Response(r["body"], media_type="text/markdown; charset=utf-8",
-                    headers={"Content-Disposition": f"attachment; filename=pebble_{r['kind']}_{r['period']}.md"})
 
 
 @app.post("/api/reports/build")

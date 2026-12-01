@@ -10,7 +10,7 @@
 <meta name="twitter:card" content="summary"><meta name="theme-color" content="#0f2a5c">
 <link rel="icon" href="/favicon.ico">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/nazar/static/theme.css">
 <style>
 /* Hub-specific rules; tokens, the ambient colour field and shared glass components come from theme.css. */
@@ -39,7 +39,7 @@ nav.topnav a{padding:7px 14px;border-radius:999px;color:var(--ink-2);white-space
 .tk{display:inline-flex;align-items:center;gap:7px;color:var(--ink-2)} .tk:hover{text-decoration:none;color:var(--ink)} .tk b{color:var(--ink);font-weight:600} .tk i{width:6px;height:6px;border-radius:50%;display:inline-block;background:var(--c,var(--accent));box-shadow:0 0 0 2px color-mix(in srgb,var(--c,var(--accent)) 22%,transparent)}
 .tape.empty .track{animation:none;color:var(--muted)}
 main{position:relative;z-index:1;padding:24px 24px 80px;max-width:1440px;margin:0 auto}
-.hd{display:flex;align-items:flex-end;gap:16px;margin:4px 0 20px;flex-wrap:wrap} .hd h1{font-size:34px;font-family:var(--serif);font-weight:400;letter-spacing:-.005em} .hd h1 em{font-style:italic;background:linear-gradient(90deg,var(--accent),var(--accent-2));-webkit-background-clip:text;background-clip:text;color:transparent} .hd .sub{color:var(--muted);font-size:13px;padding-bottom:7px}
+.hd{display:flex;align-items:flex-end;gap:16px;margin:4px 0 20px;flex-wrap:wrap} .hd h1{font-size:40px;font-family:var(--font);font-weight:650;letter-spacing:-.045em;line-height:1.05} .hd h1 em{font-style:italic;background:linear-gradient(90deg,var(--accent),var(--accent-2));-webkit-background-clip:text;background-clip:text;color:transparent} .hd .sub{color:var(--muted);font-size:13px;padding-bottom:7px}
 .hero{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)} .gauto{grid-template-columns:repeat(auto-fill,minmax(300px,1fr))} .g3{grid-template-columns:repeat(3,1fr)}
 @media(max-width:1100px){.hero,.g3{grid-template-columns:1fr 1fr}}
 /* small laptop / landscape tablet: the clock goes and the search narrows so all eight pages fit on one row */
@@ -94,6 +94,8 @@ footer{position:relative;z-index:1;color:var(--muted);font-size:12px;text-align:
 html[data-public="1"] .op,html[data-public="1"] .move,html[data-public="1"] .impact{display:none!important}
 .about h3{font-size:14px;margin:0 0 4px} .about p{margin:0 0 10px;line-height:1.6;color:var(--ink-2);font-size:13.5px}
 @media(max-width:500px){#mt td>div.muted.xs{display:none}}
+.hd h1 em{font-style:normal;color:var(--accent);-webkit-text-fill-color:var(--accent);background:none}
+.hd .sub{color:var(--ink-2)}
 </style>
 </head>
 <body>
@@ -354,12 +356,14 @@ function openPal(){ov.classList.add("on");palq.value="";palres.innerHTML=`<div c
 function closePal(){ov.classList.remove("on");}
 $("#searchbtn").onclick=openPal;ov.onclick=e=>{if(e.target===ov)closePal();};
 document.addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="k"){e.preventDefault();openPal();}if(e.key==="Escape")closePal();if(e.key==="/"&&!/input|select|textarea/i.test(e.target.tagName)){e.preventDefault();openPal();}});
-let palT;palq.oninput=()=>{clearTimeout(palT);const q=palq.value.trim();if(!q){openPal();palq.focus();return;}palT=setTimeout(async()=>{try{const r=await api(`/nazar/api/search?q=${encodeURIComponent(q)}`,{});let h="";
+/* search: results belong to one query (palShown); a late answer for an older query is dropped, and Enter waits for the current one */
+let palT,palShown="";async function palSearch(q){try{const r=await api(`/nazar/api/search?q=${encodeURIComponent(q)}`,{});if(palq.value.trim()!==q)return;let h="";
   if(r.brands.length)h+=`<div class="grp">Companies</div>`+r.brands.slice(0,8).map(b=>`<div class="r" data-url="/s/${esc(b.sector)}#/brand/${encodeURIComponent(b.name)}">${secChip(secOf(b.sector))}<b>${esc(b.name)}</b> ${flag(b.origin)} <span class="muted small">${esc(b.kind||b.entity||"")}</span><span class="k">brand page</span></div>`).join("");
   if(r.events.length)h+=`<div class="grp">Moves</div>`+r.events.slice(0,10).map(e=>`<div class="r" data-url="/s/${esc(e.sector)}#/brand/${encodeURIComponent(e.brand)}">${pill(e.importance)}<span>${esc(e.title.slice(0,90))}</span><span class="k">${esc(e.brand)} · ${ago(e.created_at)}</span></div>`).join("");
-  h+=`<div class="r" data-ask="1">Ask ${esc(secOf($("#palsec").value).short||"Nazar")}: “${esc(q)}”<span class="k">Enter</span></div>`;palres.innerHTML=h;}catch(e){}},200);};
+  h+=`<div class="r" data-ask="1">Ask ${esc(secOf($("#palsec").value).short||"Nazar")}: “${esc(q)}”<span class="k">Enter</span></div>`;palres.innerHTML=h;palShown=q;}catch(e){}}
+palq.oninput=()=>{clearTimeout(palT);const q=palq.value.trim();palShown="";if(!q){openPal();palq.focus();return;}palT=setTimeout(()=>palSearch(q),200);};
 palres.onclick=e=>{const r=e.target.closest(".r");if(!r)return;if(r.dataset.h){location.hash=r.dataset.h;closePal();}else if(r.dataset.url){location.href=r.dataset.url;}else if(r.dataset.ask)ask();};
-palq.onkeydown=e=>{if(e.key==="Enter"){const first=palres.querySelector(".r[data-url],.r[data-h]");if(palq.value.trim().split(" ").length<3&&first){first.click();}else ask();}};
+palq.onkeydown=async e=>{if(e.key!=="Enter")return;e.preventDefault();const q=palq.value.trim();if(!q)return;if(palShown!==q){clearTimeout(palT);await palSearch(q);}const first=palres.querySelector(".r[data-url],.r[data-h]");if(q.split(" ").length<3&&first){first.click();}else ask();};
 async function ask(){const q=palq.value.trim();if(!q)return;palans.style.display="block";palans.textContent="Thinking…";try{const r=await post("/nazar/api/ask",{question:q,sector:$("#palsec").value});palans.textContent=(r.answer||JSON.stringify(r)).trim()+(PUBLIC?"":r.mode==="fallback"||r.mode==="search"?"\n\n(keyword answer: add an AI key in .env for a reasoned one)":r.mode==="locked"&&r.note?"\n\n(keyword answer: "+r.note+")":"");}catch(e){palans.textContent="Could not ask: "+e.message;}}
 
 /* the Python on disk is newer than this process (a collector or the hub itself was updated): offer a one-click restart */

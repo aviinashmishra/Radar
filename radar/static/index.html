@@ -8,7 +8,7 @@
 <meta name="description" content="Competitor radar: live store, price, news, review and market intelligence for one sector.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22%3E%3Crect width=%2224%22 height=%2224%22 rx=%226%22 fill=%22%232a6fe0%22/%3E%3Cg fill=%22none%22 stroke=%22%23fff%22 stroke-width=%222%22 stroke-linecap=%22round%22%3E%3Ccircle cx=%2212%22 cy=%2212%22 r=%227%22/%3E%3Ccircle cx=%2212%22 cy=%2212%22 r=%223%22/%3E%3Cpath d=%22M12 5v7l4.5 4.5%22/%3E%3C/g%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/static/theme.css">
 <style>
 /* Page-specific rules only; tokens and shared glass components live in /static/theme.css. */
@@ -27,7 +27,12 @@ nav .bottom{margin-top:auto;padding:14px 12px 2px;font-size:12px;color:var(--mut
 .live{display:inline-flex;align-items:center;gap:7px} .dot{width:7px;height:7px;border-radius:50%;background:var(--good);box-shadow:0 0 0 3px color-mix(in srgb,var(--good) 18%,transparent);animation:pulse 2.4s ease-in-out infinite} .dot.off{background:var(--critical);box-shadow:0 0 0 3px color-mix(in srgb,var(--critical) 18%,transparent);animation:none}
 @keyframes pulse{0%,100%{box-shadow:0 0 0 3px color-mix(in srgb,var(--good) 18%,transparent)}50%{box-shadow:0 0 0 6px color-mix(in srgb,var(--good) 8%,transparent)}}
 main{min-width:0;padding:22px 30px 70px;max-width:1340px}
-.top{display:flex;align-items:center;gap:10px;margin-bottom:20px;flex-wrap:wrap} .top h1{font-size:26px;font-weight:700;letter-spacing:-.03em} .top .sub{color:var(--muted);font-size:13px;margin-top:2px}
+.top{display:flex;align-items:flex-end;gap:10px;margin-bottom:22px;padding-bottom:18px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.top h1{font-size:32px;font-weight:650;letter-spacing:-.04em;line-height:1.08;color:var(--ink)}
+.top .eyebrow{display:flex;align-items:center;gap:8px;font-size:11.5px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);margin-bottom:8px;min-height:14px}
+.top .eyebrow i{width:7px;height:7px;border-radius:50%;background:var(--sector,var(--accent));display:inline-block}
+.top .sub{color:var(--ink-2);font-size:13.5px;margin-top:6px;max-width:78ch;line-height:1.5;min-height:20px}
+.top .search,.top .theme{height:38px} .top .search{align-self:flex-end} .top>button.primary{height:38px}
 .search{display:flex;align-items:center;gap:8px;border-radius:999px;padding:8px 14px;min-width:260px;color:var(--muted);cursor:text;font-size:13px;transition:box-shadow .2s var(--ease),transform .2s var(--ease)} .search:hover{box-shadow:var(--shadow-lift);transform:translateY(-1px)} .search kbd{margin-left:auto}
 .theme{display:inline-flex;border-radius:999px;padding:3px;gap:2px} .theme button{border:0;border-radius:999px;padding:6px 9px;background:transparent;color:var(--muted);box-shadow:none} .theme button:hover{transform:none;background:var(--glass-2)} .theme button.on{background:var(--glass-strong);color:var(--ink);box-shadow:var(--shadow-sm)}
 /* brand cards, screenshots, segments, misc */
@@ -70,7 +75,7 @@ tr[data-fb]:hover td,tr[data-vb]:hover td,tr[data-go]:hover td,tr[style*="cursor
   .shell{display:block} nav#nav{display:none}
   main{padding:14px var(--gut,12px) calc(104px + env(safe-area-inset-bottom))}
   .top{display:flex;flex-wrap:nowrap;align-items:flex-start;gap:10px;margin-bottom:14px}
-  .top>.grow{flex:1;min-width:0} .top h1{font-size:25px;line-height:1.15}
+  .top>.grow{flex:1;min-width:0} .top h1{font-size:26px;line-height:1.12} .top{padding-bottom:12px;margin-bottom:14px} .top .eyebrow{margin-bottom:5px;font-size:10.5px}
   .top .sub{font-size:12.5px;margin-top:4px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;cursor:pointer}
   .top .sub.mx-open{-webkit-line-clamp:unset;display:block}
   .search{min-width:0;width:44px;height:44px;padding:0;justify-content:center;flex:none;color:var(--ink-2)} .search span,.search kbd{display:none} .search svg.i{width:20px;height:20px}
@@ -146,7 +151,7 @@ tr[data-fb]:hover td,tr[data-vb]:hover td,tr[data-go]:hover td,tr[style*="cursor
   </nav>
   <main>
     <header class="top">
-      <div class="grow"><h1 id="title">Today</h1><div class="sub" id="subtitle"></div></div>
+      <div class="grow"><div class="eyebrow" id="eyebrow"></div><h1 id="title">Today</h1><div class="sub" id="subtitle"></div></div>
       <div class="search" id="searchbtn" role="button" tabindex="0"><svg class="i"><use href="#i-search"/></svg><span>Search or ask the radar…</span><kbd>Ctrl K</kbd></div>
       <div class="theme" id="theme" aria-label="Theme">
         <button data-t="light" title="Light"><svg class="i" style="width:15px;height:15px"><use href="#i-sun"/></svg></button>
@@ -244,7 +249,7 @@ async function render(){const r=route();NAV++;$$("#nav a.item").forEach(a=>a.cla
     await ({today:vToday,feed:vFeed,news:vNews,financials:vFinancials,brands:vBrands,brand:vBrand,segments:vSegments,segment:vSegments,pricing:vPricing,market:vMarket,briefs:vBriefs,channels:(...a)=>vChannels(...a),voice:(...a)=>vVoice(...a),regions:(...a)=>vRegions(...a),reports:(...a)=>vReports(...a),strategy:(...a)=>vStrategy(...a),social:(...a)=>vSocial(...a),research:(...a)=>vResearch(...a),settings:PUBLIC?vAbout:vSettings,about:vAbout}[r]||vToday)(v);}
   catch(e){if(e instanceof Stale)return;const is404=/ 404$/.test(e.message);v.innerHTML=PUBLIC?`<div class="card"><b>This page did not load.</b><div class="muted small" style="margin-top:6px">The data may be refreshing. <a href="javascript:location.reload()">Reload</a> in a moment, or open another page from the menu.</div></div>`:`<div class="card"><b>Could not load.</b><div class="muted small">${esc(e.message)}</div>${is404?`<div class="small" style="margin-top:8px">This route is missing on the running server, which usually means the server started before the radar was updated. ${STATS&&STATS.hosted?"In cloud mode, push the update so Vercel redeploys.":'<button class="sm" data-restart>Restart the server</button>'}</div>`:""}</div>`;}
   buildBanner();}
-function head(t,s){$("#title").textContent=t;$("#subtitle").innerHTML=s||"";}
+function head(t,s){$("#title").textContent=t;$("#subtitle").innerHTML=s||"";const N=window.NAZAR||{},lab=N.label||(STATS&&STATS.sector_label)||"";$("#eyebrow").innerHTML=lab?`<i></i>${esc(lab)}`:"";document.title=t+(lab?` · ${lab}`:"")+" · Nazar";}
 /* long pages are split into tabs: the open tab is remembered per page and, where the route has no other parameter, kept in the hash (#/market/money) */
 let TABS=null;
 function tabbed(v,sections,o={}){const r=route();const want=(o.useHash!==false&&param())||sessionStorage.getItem("tab:"+r)||sections[0].key;const on=sections.find(s=>s.key===want)||sections[0];

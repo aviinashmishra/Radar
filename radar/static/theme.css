@@ -335,6 +335,13 @@ html.mx-lock,html.mx-lock body{overflow:hidden}
 }
 @media(prefers-reduced-motion:reduce){.mx-sheet,.mx-scrim{transition:none} .tabpanel.mx-in-r,.tabpanel.mx-in-l{animation:none}}
 
+/* ---------- type: Geist (2026-12-01) ---------- */
+:root{--font:"Geist",Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;--mono:"Geist Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;--serif:var(--font)}
+body{font-feature-settings:"ss01","cv11";letter-spacing:-.005em}
+h1,h2,h3{letter-spacing:-.025em}
+.kpi .v,.xk .v{font-weight:650;letter-spacing:-.04em}
+.card>h2{font-weight:600;letter-spacing:-.01em}
+
 /* ---------- minimal layer (2026-11-30): solid, flat, calm ----------
    No blur, no drifting colour field, no pointer sheen, no lifting cards. Surfaces are solid with a hairline border,
    so sticky bars never show content through them and nothing reads as overlapping. Tokens only: light and dark follow. */

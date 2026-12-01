@@ -1,5 +1,6 @@
 """SQLite store. One file, zero setup. Swap for Postgres later by changing this module only."""
 from __future__ import annotations
+import html
 import json
 import sqlite3
 import threading
@@ -155,6 +156,8 @@ def kv_set(k: str, v) -> None:
 def add_event(brand: str, source: str, kind: str, title: str, detail: str = "", url: str = "",
               data: dict | None = None, dedupe_key: str | None = None) -> int | None:
     """Insert an event. Returns new id, or None when the dedupe key already exists."""
+    # feeds hand over headlines with HTML codes ("Banks&#039; gold loan"): store the characters, not the codes
+    title, detail = html.unescape(title or ""), html.unescape(detail or "")
     key = dedupe_key or f"{source}|{brand}|{kind}|{title}"[:500]
     title, detail = settings.localize(title) or "", settings.localize(detail) or ""
     with tx() as c:

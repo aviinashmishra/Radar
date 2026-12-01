@@ -8,6 +8,7 @@ Sites that block plain requests (Whoop, Croma) are rendered with Playwright when
 Events: watch_price_change, watch_status_change (sold out / back / pre-order), watch_page_change.
 """
 from __future__ import annotations
+from datetime import datetime, timezone
 import json
 import re
 from .. import db
@@ -129,7 +130,9 @@ def run() -> int:
             pct = (res["price"] - prev["price"]) / prev["price"] * 100
             if db.add_event(item["brand"], "watchlist", "watch_price_change",
                             f"{key}: {settings.currency} {prev['price']:,.0f} -> {res['price']:,.0f} ({pct:+.0f}%)",
-                            detail=f"segment={item.get('segment')} subscription={item.get('subscription')} origin={item.get('origin')}",
+                            detail=" · ".join(x for x in (str(item.get("segment") or "").replace("band", "smart band").replace("ring", "smart ring"),
+                                                          "subscription " + str(item["subscription"]).lower() if item.get("subscription") not in (None, "None", "") else "no subscription",
+                                                          str(item.get("origin") or "")) if x),
                             url=url, data={"old": prev["price"], "new": res["price"], "pct": round(pct, 1), "segment": item.get("segment"),
                                            "product_type": item.get("segment")},
                             dedupe_key=f"watch|{key}|price|{res['price']}"):
@@ -142,5 +145,8 @@ def run() -> int:
         if prev["page_hash"] and res["hash"] != prev["page_hash"] and res["price"] == prev["price"]:
             db.add_event(item["brand"], "watchlist", "watch_page_change", f"{key} product page changed",
                          detail="Copy, offer or spec text on the product page changed while the price held.", url=url,
-                         data={"segment": item.get("segment")}, dedupe_key=f"watch|{key}|page|{res['hash']}")
+                         data={"segment": item.get("segment")},
+                         # pages carry rotating bits (review counts, banners), so the text hash moves every few days:
+                         # one "page changed" per product per ISO week is signal, ten a month is noise
+                         dedupe_key=f"watch|{key}|page|{datetime.now(timezone.utc).strftime('%G-W%V')}")
     return n

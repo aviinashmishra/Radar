@@ -229,8 +229,41 @@ def impact_backfill(days: int = 60) -> dict:
     return out
 
 
+TEXT_VERSION = 1
+
+
+def clean_text() -> dict:
+    """Decode HTML codes left in stored headlines and details ("Banks&#039; gold loan" -> "Banks' gold loan") and
+    rewrite the old debug-style watchlist detail ("segment=band subscription=None origin=Indian")."""
+    import html as _html
+    import re as _re
+    fixed = 0
+    rows = db.q("SELECT id, title, detail, so_what FROM events WHERE title LIKE '%&%;%' OR detail LIKE '%&%;%' "
+                "OR detail LIKE 'segment=%' OR so_what LIKE 'segment=%'")
+    for r in rows:
+        title, detail, so = _html.unescape(r["title"] or ""), _html.unescape(r["detail"] or ""), r["so_what"]
+        m = _re.match(r"segment=(\S*) subscription=(\S*) origin=(\S*)", detail)
+        if m:
+            seg, sub, org = m.groups()
+            detail = " · ".join(x for x in ({"band": "smart band", "ring": "smart ring"}.get(seg, seg),
+                                            "no subscription" if sub in ("None", "") else f"subscription {sub.lower()}", org) if x and x != "None")
+        if so and so.startswith("segment="):
+            so = detail
+        with db.tx() as c:
+            c.execute("UPDATE events SET title=?, detail=?, so_what=? WHERE id=?", (title, detail, so, r["id"]))
+        fixed += 1
+    for s in db.q("SELECT id, title, detail FROM signals WHERE title LIKE '%&%;%' OR detail LIKE '%&%;%'"):
+        with db.tx() as c:
+            c.execute("UPDATE signals SET title=?, detail=? WHERE id=?", (_html.unescape(s["title"] or ""), _html.unescape(s["detail"] or ""), s["id"]))
+        fixed += 1
+    return {"fixed": fixed}
+
+
 def run() -> dict:
     done = {}
+    if (db.kv_get("maint:text") or 0) < TEXT_VERSION:
+        done["text"] = clean_text()
+        db.kv_set("maint:text", TEXT_VERSION)
     if db.kv_get("maint:relevance") != relevance.signature():  # new rules, or aliases / exclude edited in the yaml
         done["offbrand"] = purge_offbrand()
         db.kv_set("maint:relevance", relevance.signature())
