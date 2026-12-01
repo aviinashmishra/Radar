@@ -47,7 +47,7 @@
   fix(); addEventListener("resize", fix);
   /* keep the current #/route when switching sector */
   addEventListener("hashchange", () => bar.querySelectorAll(".nz-sec").forEach(a => { a.href = a.href.split("#")[0] + (location.hash || ""); }));
-  if (N.sector) document.title = `Nazar · ${N.label}`;
+  if (N.sector && !/ · Nazar$/.test(document.title)) document.title = `Nazar · ${N.label}`;   // the page sets "Page · Sector · Nazar" once it renders; keep that
   /* a neutral sector has no "home brand": the tiles, chips and cards the radar built around one would only show dashes */
   /* a seat without first-party figures (any brand other than the YAML home brand) has no at-risk money or own sales either */
   if (!N.self || !N.own_data) {
